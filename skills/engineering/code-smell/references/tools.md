@@ -1,17 +1,19 @@
 # Tool selection and commands
 
-Read this before executing analysis. Run existing project checks first after
-inspecting their scripts for writes. Reuse the installed compiler and configured
+Read this before baseline checks or targeted analysis. Inspect scripts for writes
+and run existing project checks first. Reuse the installed compiler and configured
 ESLint, typescript-eslint, React Hooks, accessibility, SonarJS, Biome, or Oxlint
-rules where available. Do not run a lint script that applies fixes.
+rules where available. Capture the baseline without auto-fixes; use the project's
+formatter/fixer during implementation when appropriate and review its diff.
 
 ## Execution contract
 
 - Use the repository's package manager for existing scripts. For optional tools,
   the commands below use `npx --yes` to fetch a pinned package into npm's cache;
-  this does not add it to project manifests or lockfiles. Installed project
-  dependencies must already be available. Verify the host's Node/npm versions,
-  network or package cache, and execution permissions before running.
+  this does not add it to project manifests or lockfiles. Project dependencies
+  must be available; if missing, use the repository's reproducible install
+  procedure. Verify the host's Node/npm versions, network or package cache, and
+  execution permissions before running.
 - Prefer an existing compatible tool version and configuration. The examples
   target Node.js 22.13+ and pin a known CLI contract. Check `--version` and
   `--help` when substituting a version, and record the resolved version.
@@ -19,21 +21,26 @@ rules where available. Do not run a lint script that applies fixes.
   `src` with the actual source paths; an empty or unmatched scope is not a clean
   result. Respect generated/vendor/build exclusions, but inspect tests separately
   where they explain a contract.
-- Put JSON, logs, caches, and temporary configuration outside the repository.
+- Put optional scan artifacts and temporary configuration outside the repository.
   Inspect tool configuration because it can load code or enable output/cache
-  writes. Use scan commands without fix, init, install, or CI setup subcommands.
+  writes. Use optional scan commands without fix, init, install, or CI setup
+  subcommands. Keep established build/test artifact handling for project checks.
   Preserve exit codes and inspect diagnostics: a nonzero result can mean findings,
   a configuration error, or an incomplete scan.
 - Choose tools by missing coverage. Avoid running overlapping scanners just to
-  collect scores. If unavailable, continue manual review and report the gap;
-  do not add packages or change project configuration to make a scan succeed.
+  collect scores. If unavailable, investigate with source inspection and existing
+  tooling, then exercise the relevant behavior. Missing optional tools do not
+  defer verifiable fixes. Keep scanner setup separate from implementation changes;
+  add no permanent scanner dependency just to complete this cleanup.
 
 ## Existing type-aware checks
 
 Use the project's existing type-check script when it runs without emitting
 artifacts, or invoke its installed TypeScript compiler with the appropriate
 project and `--noEmit --incremental false`. Project-reference/build configurations
-may need their established check command; do not rewrite tsconfig for an audit.
+may need their established check command. Run required builds separately.
+Change tsconfig only to correct a verified configuration problem, preserving
+meaningful guarantees and supported consumers.
 Never use bare `npx tsc` to fetch a compiler: the npm package named `tsc` is not
 TypeScript, and a freshly downloaded compiler may differ from the project.
 
@@ -89,14 +96,16 @@ exports before accepting an unused result. Do not enable
 absent locally. See [resolving Knip issues](https://knip.dev/guides/handling-issues)
 when a whole subtree unexpectedly appears unused.
 
-Bad: suggest deleting every file in an unrecognized file-based route directory.
-Good: check the router's discovery convention, correct only a temporary scan
-configuration if needed, and leave uncertain reachability in **Needs verification**.
+Bad: delete every file in an unrecognized file-based route directory.
+Good: verify the router's discovery convention and exercise route resolution,
+correct temporary scan configuration if needed, and refute the false positives.
+For genuinely unreachable files, remove them and verify the remaining entry
+points and build. Trace uncertain reachability rather than deferring it.
 
 For cycles, inspect the entire import chain and distinguish runtime from
-type-only edges. Report the initialization risk or ownership violation, not
-the existence of a cycle alone. Knip 6.43.0 can report cycles with exit code 0;
-inspect the JSON results even when the command succeeds.
+type-only edges. Fix demonstrated initialization risks or ownership violations;
+the existence of a cycle alone is not a defect. Knip 6.43.0 can report cycles with
+exit code 0; inspect the JSON results even when the command succeeds.
 
 ## React Doctor: React-specific diagnostics
 
@@ -113,7 +122,7 @@ source diagnostics. npm can still need network access to fetch the CLI. See the
 [CLI reference](https://www.react.doctor/docs/reference/cli-reference) for the
 version's behavior.
 
-For an explicitly requested diff review, substitute
+For an explicitly requested diff scope, substitute
 `--scope changed --base <verified-ref>` for `--scope full`. In a monorepo, select
 the intended `--project <name-or-path>`; `--yes` otherwise scans all detected
 projects. Inspect `complete`, analyzed files, and skipped checks in JSON output.
@@ -136,8 +145,15 @@ files and blocks below the tool's token/line thresholds are not covered. jscpd
 the resolved version. Use the default token scan, without semantic-model
 downloads or embedding services.
 
-Open both sides of every relevant clone and trace their owners. Recommend a
-shared abstraction only when they express the same policy or composition and
-should change together. Similar test setup, generated clients, and unrelated
-features can intentionally resemble each other. A duplication percentage alone
-does not establish an issue.
+Open both sides of every relevant clone and trace their owners. Consolidate only
+when they express the same policy or composition and should change together.
+Similar test setup, generated clients, and unrelated features can intentionally
+resemble each other. A duplication percentage alone does not establish an issue.
+
+## Verification after implementation
+
+Rerun relevant project checks and focused scans after their candidates are fixed.
+Check the changed behavior and affected consumers, not just disappearance of a
+diagnostic. Compare analyzed paths and configuration with the baseline so a
+shrinking scan scope cannot masquerade as an improvement. Feed new candidates
+back into the implementation worklist.
