@@ -32,14 +32,14 @@ See [design-engineer usage](skills/design/design-engineer/README.md).
 
 ### Engineering · model-invoked
 
-| Skill                                                                      | Use it to                                                                                     |
-| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| [code-smell](skills/engineering/code-smell/SKILL.md)                       | Verify and fix codebase debt across all priorities.                                           |
-| [commit](skills/engineering/commit/SKILL.md)                               | Create focused commits using the repository's conventions.                                    |
-| [establish-conventions](skills/engineering/establish-conventions/SKILL.md) | Research architecture and conventions and create a repo-specific coding skill.                |
-| [react-guide](skills/engineering/react-guide/SKILL.md)                     | Guide modern React authoring and review.                                                      |
-| [strong-inference](skills/engineering/strong-inference/SKILL.md)           | Drive large uncertain goals to a verified decision with staged gates and crucial experiments. |
-| [ts-guide](skills/engineering/ts-guide/SKILL.md)                           | Design TypeScript contracts that preserve inference and reject invalid usage.                 |
+| Skill                                                                      | Use it to                                                                                                    |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| [code-smell](skills/engineering/code-smell/SKILL.md)                       | Verify and fix codebase debt across all priorities.                                                          |
+| [commit](skills/engineering/commit/SKILL.md)                               | Create focused commits using the repository's conventions.                                                   |
+| [establish-conventions](skills/engineering/establish-conventions/SKILL.md) | Research architecture and conventions and create a repo-specific coding skill.                               |
+| [react-guide](skills/engineering/react-guide/SKILL.md)                     | Guide modern React authoring and review.                                                                     |
+| [replot](skills/engineering/replot/SKILL.md)                               | Reach a difficult goal through research and comparable experiments, and revise the plan as evidence changes. |
+| [ts-guide](skills/engineering/ts-guide/SKILL.md)                           | Design TypeScript contracts that preserve inference and reject invalid usage.                                |
 
 Use `$commit` in Codex or `/commit` in Claude Code, or ask the agent to commit.
 Automatic checkpoints require an explicit opt-in. See the
@@ -50,10 +50,9 @@ grill missing requirements and write the project basis first. See the
 [conventions usage guide](skills/engineering/establish-conventions/README.md)
 for research, interviews, generated skills, and maintenance.
 
-Use `strong-inference` when working through a large uncertain goal with staged
-gates and pre-registered experiments. See the
-[strong-inference usage guide](skills/engineering/strong-inference/README.md)
-for repo adoption, gate trees, pass logs, and confirmatory freeze examples.
+Use `replot` when new evidence could change how you reach the goal.
+See the [Replot usage guide](skills/engineering/replot/README.md)
+for example requests and what to expect from the inquiry record.
 
 ### Engineering · user-invoked
 
